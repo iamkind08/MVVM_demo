@@ -6,7 +6,7 @@
         xmlns:vm="clr-namespace:_6var.ViewModels"
         mc:Ignorable="d"
         Language="ru-RU"
-        Title="MainWindow" Height="300" Width="400">
+        Title="MainWindow" Height="360" Width="400">
 
     <Window.DataContext>
         <vm:MainViewModel/>
@@ -25,6 +25,13 @@
         <TextBlock Text="{Binding GrossAmount, StringFormat='Начислено: {0:N2}'}" />
         <TextBlock FontWeight="SemiBold" FontSize="16"
                    Text="{Binding NetAmount, StringFormat='На руки: {0:N2}'}" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,5">
+            <Button Command="{Binding CalculateCommand}" Content="Рассчитать" Width="110" Margin="3"/>
+            <Button Command="{Binding ResetCommand}"     Content="Сбросить"   Width="110" Margin="3"/>
+            <Button Command="{Binding CopyCommand}"      Content="Скопировать" Width="110" Margin="3"/>
+        </StackPanel>
+
         <TextBlock Foreground="Red"
                    HorizontalAlignment="Center" Margin="5"
                    Text="{Binding ErrorText}" />

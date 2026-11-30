@@ -1,4 +1,6 @@
-﻿using _6var.Models;
+﻿using System.Windows;
+using _6var.Commands;
+using _6var.Models;
 
 namespace _6var.ViewModels
 {
@@ -6,10 +8,12 @@ namespace _6var.ViewModels
     {
         private readonly VacationCalculator _calculator = new VacationCalculator();
 
+        // ── Входные данные ──
         private string _dailyText = "3000";
         private string _daysText = "14";
         private string _ndflText = "13";
 
+        // ── Результаты (меняются только командой) ──
         private decimal _grossAmount;
         private decimal _netAmount;
         private string _errorText = "";
@@ -17,19 +21,19 @@ namespace _6var.ViewModels
         public string DailyText
         {
             get => _dailyText;
-            set { if (SetProperty(ref _dailyText, value)) Recalculate(); }
+            set => SetProperty(ref _dailyText, value);   // БЕЗ автопересчёта
         }
 
         public string DaysText
         {
             get => _daysText;
-            set { if (SetProperty(ref _daysText, value)) Recalculate(); }
+            set => SetProperty(ref _daysText, value);    // БЕЗ автопересчёта
         }
 
         public string NdflText
         {
             get => _ndflText;
-            set { if (SetProperty(ref _ndflText, value)) Recalculate(); }
+            set => SetProperty(ref _ndflText, value);    // БЕЗ автопересчёта
         }
 
         public decimal GrossAmount
@@ -41,7 +45,14 @@ namespace _6var.ViewModels
         public decimal NetAmount
         {
             get => _netAmount;
-            private set => SetProperty(ref _netAmount, value);
+            private set
+            {
+                if (SetProperty(ref _netAmount, value))
+                {
+                    // Возможность выполнения CopyCommand могла измениться
+                    CopyCommand.RaiseCanExecuteChanged();
+                }
+            }
         }
 
         public string ErrorText
@@ -50,12 +61,21 @@ namespace _6var.ViewModels
             private set => SetProperty(ref _errorText, value);
         }
 
+        // ── Команды ──
+        public RelayCommand CalculateCommand { get; }
+        public RelayCommand ResetCommand { get; }
+        public RelayCommand CopyCommand { get; }
+
         public MainViewModel()
         {
-            Recalculate();
+            CalculateCommand = new RelayCommand(Calculate);
+            ResetCommand = new RelayCommand(Reset);
+            CopyCommand = new RelayCommand(Copy, () => NetAmount > 0);
+
+            // Начальный расчёт НЕ делаем — по заданию результат меняется только командой
         }
 
-        private void Recalculate()
+        private void Calculate()
         {
             ErrorText = "";
 
@@ -73,6 +93,21 @@ namespace _6var.ViewModels
 
             GrossAmount = result.Gross;
             NetAmount = result.Net;
+        }
+
+        private void Reset()
+        {
+            DailyText = "3000";
+            DaysText = "14";
+            NdflText = "13";
+            GrossAmount = 0m;
+            NetAmount = 0m;
+            ErrorText = "";
+        }
+
+        private void Copy()
+        {
+            Clipboard.SetText(NetAmount.ToString("N2"));
         }
     }
 }
